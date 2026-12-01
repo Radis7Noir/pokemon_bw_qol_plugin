@@ -4,7 +4,7 @@ An optional APworld that adds some QoL features to the main BW APworld
 The latest version of the main APworld (0.4.x) is only compatible with v2.0.0 or later of the plugin.
 
 ## Features
-Check out the YAML template here to see the options.
+Check out the [YAML template](https://github.com/Radis7Noir/pokemon_bw_qol_plugin/blob/main/Pokemon%20Black%20and%20White.yaml#L955) to see the options and their descriptions.
 
 ## Installation
 - Download the latest release of the plugin APworld
