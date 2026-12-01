@@ -5,7 +5,7 @@ The latest version of the main APworld (0.4.x) is only compatible with v2.0.0 or
 
 ## Features
 ### ROM Changes
-- Check out the [ROM Changes](https://github.com/Radis7Noir/pokemon_bw_qol_plugin/blob/main/Pokemon%20Black%20and%20White.yaml#L955) page to see the list of changes.
+- Check out the [ROM Changes](https://github.com/Radis7Noir/pokemon_bw_qol_plugin/blob/main/ROM%20Changes.md) page to see the list of changes.
 
 ### Options
 - Check out the [YAML Template](https://github.com/Radis7Noir/pokemon_bw_qol_plugin/blob/main/Pokemon%20Black%20and%20White.yaml#L955) file to see the options and their descriptions.
