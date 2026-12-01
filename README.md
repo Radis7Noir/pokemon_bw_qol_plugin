@@ -14,7 +14,7 @@ The latest version of the main APworld (0.4.x) is only compatible with v2.0.0 or
 - Download the latest release of the plugin APworld
 - Place it in the `custom_worlds` folder of the Archipelago folder
 - Restart the AP launcher
-- Add the following options to the Black and White YAML under `plugin_options` or use the template provided:
+- Add the following options to the Black and White YAML under `plugin_options` or use the provided template:
 ```
   plugin_options:
     qol:
@@ -59,4 +59,4 @@ This project does not contain AI generated art or assets. Claude (an LLM) was us
  - Debug code
  - Fix code
 
-This should not represent more than 5% of the work done for the entire project and it is no longer used since v2.0.0. Everything was reviewed and tested.
+This should not represent more than 5% of the work done for the entire project and it is no longer used since v2.0.0. Everything was reviewed and tested manually.
