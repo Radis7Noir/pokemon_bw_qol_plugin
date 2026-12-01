@@ -24,7 +24,7 @@
 - It is now possible to go to Nacrene City any time before and after triggering the Plasma event
 - The Cheren cutscene about Dark Grass is skipped, it is replaced by a fixed NPC saying the lines
 
-### Nacrene City and to Castelia City
+### Nacrene City to Castelia City
 - The Cheren sequence in Nacrene City can also be triggered from the left
 - Burgh does not block you from leaving Pinwheel Forest anymore without defeating Team Plasma
 - The Prime Pier cutscene in Castelia City is skipped
