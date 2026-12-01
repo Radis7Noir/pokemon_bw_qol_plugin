@@ -44,7 +44,7 @@ The latest version of the main APworld (0.4.x) is only compatible with v2.0.0 or
 
 ## Credits
 ### Contributors
-- Slimey for creating the BW apworld, the plugin system and helping me with the code. They also made the `pokemon_entrance_animations` option and adapted the Skip Intro tutorial made by Delta (Mi460) and the Instant Text code for this plugin.
+- Slimey for creating the BW apworld, the plugin system and helping me with the code. They also made the `pokemon_entrance_animations` option and adapted the Skip Intro tutorial made by Delta (Mi460) as well as the Instant Text code.
 
 ### Tools and Resources
 - The Kingdom of DS Hacking Discord server for various tutorials and offsets
