@@ -22,16 +22,132 @@ class Plugin(PluginProtocol):
 
     name = "Pokemon BW QoL Plugin"
     domain = "qol"
-    version = "1.23.0"
+    version = "2.0.0"
     author = "RadisNoir"
 
-    # This is called during the patching process, after the main apworld did all its standard modifications to the rom.
     def patch(self):
-        if DEV: return  # This line is only relevant to the main apworld dev and can be removed if you want.
+        from worlds.pokemon_bw.patch.script_editing import disassemble, assemble, Line
+
 
         option_or_setting = self.get_option if self.domain in self.all_plugin_options else self.get_setting
 
-# Instant Text
+        # Auto-run
+        if option_or_setting("auto_run", False):
+            ov_21 = self.get_overlay(21)
+            ov_21[0x1cee5] = 0xd1  # grid
+            ov_21[0x1dff1] = 0xd1  # rail
+
+
+        # Battle Scene
+        match option_or_setting("battle_scene", "on"):
+            case "on":
+                pass
+            case "off":
+                arm9 = self.get_arm9()
+                arm9[0x0434e] = 0x0a
+
+
+        # Battle Style
+        match option_or_setting("battle_style", "shift"):
+            case "shift":
+                pass
+            case "set":
+                arm9 = self.get_arm9()
+                arm9[0x04346] = 0x0a
+
+
+        # Bike Everywhere / Remove Surf & Bike Music
+        bike_everywhere = option_or_setting("bike_everywhere", False)
+        remove_surf_bike_music = option_or_setting("remove_surf_bike_music", False)
+        if bike_everywhere or remove_surf_bike_music:
+                    map_headers = self.get_from_narc("a/0/1/2", 0)
+                    MAP_HEADER_SIZE = 48
+                    FLAGS_OFFSET = 31  # 0x04 = bike allowed, 0x40 = surf/bike music
+                    for map_id in range(len(map_headers) // MAP_HEADER_SIZE):
+                        flags = map_id * MAP_HEADER_SIZE + FLAGS_OFFSET
+                        if bike_everywhere:
+                            map_headers[flags] |= 0x04
+                        if remove_surf_bike_music:
+                            map_headers[flags] &= ~0x40
+
+
+        # Blind Trainers
+        if option_or_setting("blind_trainers", False):
+            ov_21 = self.get_overlay(21)
+            ov_21[0x2635e:0x26360] = b'\x09\xe0'
+
+
+        # Fast Egg Hatch
+        if option_or_setting("fast_hatch", False):
+            for i in range(1, 668):
+                narc_file = self.get_from_narc("a/0/1/6", i)
+                narc_file[0x13] = 0x01
+
+
+        # Guaranteed Catch
+        if option_or_setting("guaranteed_catch", False):
+            ov_93 = self.get_overlay(93)
+            ov_93[0x15B82:0x15B84] = b'\x00\x00'
+
+
+        # Guaranteed Fishing
+        if option_or_setting("guaranteed_fishing", False):
+            for i in range(112):
+                narc_file = self.get_from_narc("a/1/2/6", i)
+                if narc_file[0x05] != 0:  # 0x32 = 50%, 0x50 = 80%, 0xFF = always
+                    narc_file[0x05:0x07] = b'\xff\xff'
+
+            # Reeling Window Loop
+            ov_21 = self.get_overlay(21)
+            if self._rom.name[:9] == b'POKEMON\x20W':
+                ov_21[0x3dfd8:0x3dfda] = b'\x03\x2e'
+            else:
+                ov_21[0x3dfe0:0x3dfe2] = b'\x03\x2e'
+
+
+        # Guaranteed Escape
+        if option_or_setting("guaranteed_escape", False):
+            ov_93 = self.get_overlay(93)
+            ov_93[0x0757e:0x07580] = b'\x11\xe0'
+
+
+        # Gym Warps
+        if option_or_setting("gym_warps", False):
+            for i in [515, 518, 519, 520, 524, 525, 527, 538, 548, 552, 564, 565, 595, 606, 615]:
+                loaded_file = pkgutil.get_data(__name__, f"files/a008/{i:03d}")
+                narc_file = self.get_from_narc("a/0/0/8", i)
+                self.otpp_patch_array(narc_file, loaded_file)
+
+            for i in [7, 18, 19, 29, 63, 97, 98, 108, 114, 121]:
+                loaded_file = pkgutil.get_data(__name__, f"files/a125/{i:03d}")
+                narc_file = self.get_from_narc("a/1/2/5", i)
+                self.otpp_patch_array(narc_file, loaded_file)
+
+
+        # HM Use
+        ov_21 = self.get_overlay(21)
+        ov_21[0x036f8:0x036fa] = b'\xc0\x46'  # Makes the water interactable without a Pokémon that knows Surf
+        hm_use = option_or_setting("hm_use", "vanilla")
+        badge_req = self.all_plugin_options.get("extra_logic", {}).get("hm_badge_requirement", False)
+        no_teaching = self.all_plugin_options.get("extra_logic", {}).get("hm_without_teaching", False)
+        option_2 = ""
+        option_3 = ""
+        if "fast" in hm_use:
+            option_1 = "_fast"
+        else:
+            option_1 = "_vanilla"
+        if badge_req:
+            option_2 = "_badge"
+        if no_teaching:
+            option_3 = "_no_teaching"
+        loaded_file = pkgutil.get_data(__name__, f"files/a057/867{option_1}{option_2}{option_3}")
+        narc_file = self.get_from_narc("a/0/5/7", 867)
+        self.otpp_patch_array(narc_file, loaded_file)
+
+
+        # Instant Text
+        arm9 = self.get_arm9()
+        arm9[0x04332] = 0x02 # Text Speed Fast
         if option_or_setting("instant_text", False):
             arm9 = self.get_arm9()
             if self._rom.name[:9] == b'POKEMON\x20W':
@@ -45,27 +161,50 @@ class Plugin(PluginProtocol):
                 extra_code = pkgutil.get_data(__name__, "files/b_insta_text_append.bin")
                 arm9[0x9c520:0x9c520+len(extra_code)] = extra_code
 
-#Battle Scene
-        match option_or_setting("battle_scene", False):
-            case "turned_on":
-                pass
-            case "turned_off":
-                arm9 = self.get_arm9()
-                arm9[0x0434e] = 0x0a
-            case _:
+
+        # Pokémon Entrance Animations
+        match option_or_setting("pokemon_entrance_animations", "vanilla"):
+            case "disable_always":
+                ov_93 = self.get_overlay(93)
+                ov_93[0x3733b] = 0xe0
+                for i in (0x368c8, # my poke solo 2
+                          0x3671e, # my poke single 2
+                          0x361ac, # opp poke single 2
+                          0x35b98, 0x35c16, # wild double 5, 6
+                          0x35964, # trainer single 5, 8
+                          0x35686, 0x356ca):# wild single 4, 5
+                    ov_93[i:i+4] = b'\0\0\0\0'
+            case "disable_on_switch_and_wilds":
+                ov_93 = self.get_overlay(93)
+                ov_93[0x3733b] = 0xe0
+                for i in (0x3671e, # my poke single 2
+                          0x361ac, # opp poke single 2
+                          0x35b98, 0x35c16, # wild double 5, 6
+                          0x35686, 0x356ca):# wild single 4, 5
+                    ov_93[i:i+4] = b'\0\0\0\0'
+            case "disable_on_switch":
+                ov_93 = self.get_overlay(93)
+                ov_93[0x3733b] = 0xe0
+            case "vanilla":
                 pass
 
-#Battle Style
-        match option_or_setting("battle_style", False):
-            case "shift":
-                pass
-            case "set":
-                arm9 = self.get_arm9()
-                arm9[0x04346] = 0x0a
-            case _:
-                pass
 
-#Intro Skip
+        # Remove Phenomenon Items
+        if option_or_setting("remove_phenomenon_items", False):
+            ov_21 = self.get_overlay(21)
+            ov_21[0x22adc] = 0xb5  # Dust Clouds
+            ov_21[0x22abc] = 0xc5  # Shadows
+
+
+        # Remove Pick Up Animation
+        if option_or_setting("remove_pickup_animation", False):
+            for i in [862]:
+                loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
+                narc_file = self.get_from_narc("a/0/5/7", i)
+                self.otpp_patch_array(narc_file, loaded_file)
+
+
+        # Skip Intro
         if option_or_setting("skip_intro", False):
             name = self.patch_instance.player_name[:7]  # Player name from the yaml
             output = bytearray()
@@ -93,242 +232,96 @@ class Plugin(PluginProtocol):
             ov_88 = self.get_overlay(88)
             ov_88[addr[2]:addr[2]+len(output)] = output
 
-# Faster Story
-        for i in [349, 361, 428, 429, 435]:
-            loaded_file = pkgutil.get_data(__name__, f"files/a003/faster_story/{i:03d}")
-            narc_file = self.get_from_narc("a/0/0/3", i)
-            self.otpp_patch_array(narc_file, loaded_file)
 
-        for i in [18, 20, 34, 38, 58, 62, 70, 76, 82, 88, 94, 102, 112, 120,
-                    126, 128, 132, 154, 180, 192, 194, 216, 226, 228, 240, 242,
-                    246, 264, 288, 290, 304, 316, 322, 330, 332, 334, 362, 382,
-                    384, 386, 388, 390, 394, 396, 400, 404, 410, 416, 424, 426,
-                    428, 456, 474, 508, 526, 530, 546, 634, 638, 658, 670, 674,
-                    684, 688, 690, 692, 696, 710, 712, 714, 716, 718, 720, 722,
-                    724, 726, 748, 752, 770, 774, 778, 782, 792, 794, 834, 836]:
-            loaded_file = pkgutil.get_data(__name__, f"files/a057/faster_story/{i:03d}")
-            narc_file = self.get_from_narc("a/0/5/7", i)
-            self.otpp_patch_array(narc_file, loaded_file)
-
-        for i in [28]:
-            loaded_file = pkgutil.get_data(__name__, f"files/a125/faster_story/{i:03d}")
-            narc_file = self.get_from_narc("a/1/2/5", i)
-            self.otpp_patch_array(narc_file, loaded_file)
-
-        if self.all_plugin_options.get("extra_logic", {}).get("randomize_starting_town", False):
-
-            starting_town = self.slot_data.get("starting_town", "Nuvema Town")
-            suffix = "" if starting_town == "Nuvema Town" else "_not_nuvema"
-
-            loaded_file = pkgutil.get_data(__name__, f"files/a057/faster_story/780{suffix}")
-            narc_file = self.get_from_narc("a/0/5/7", 780)
-            self.otpp_patch_array(narc_file, loaded_file)
-
-            loaded_file = pkgutil.get_data(__name__, f"files/a125/389{suffix}")
-            narc_file = self.get_from_narc("a/1/2/5", 389)
-            self.otpp_patch_array(narc_file, loaded_file)
-
-        if not self.all_plugin_options.get("extra_logic", {}).get("randomize_starting_town", False):
-
-            loaded_file = pkgutil.get_data(__name__, f"files/a057/faster_story/780")
-            narc_file = self.get_from_narc("a/0/5/7", 780)
-            self.otpp_patch_array(narc_file, loaded_file)
-
-            loaded_file = pkgutil.get_data(__name__, f"files/a125/389")
-            narc_file = self.get_from_narc("a/1/2/5", 389)
-            self.otpp_patch_array(narc_file, loaded_file)
-
-# Liberty Garden
+        # Extra Logic Compatibility
         if self.all_plugin_options.get("extra_logic", {}).get("add_ss_ticket", False):
-            loaded_file = pkgutil.get_data(__name__, "files/a057/add_ss_ticket/470_ss_ticket")
+            loaded_file = pkgutil.get_data(__name__, "files/a057/470_ss_ticket")
             narc_file = self.get_from_narc("a/0/5/7", 470)
             self.otpp_patch_array(narc_file, loaded_file)
         else:
-            loaded_file = pkgutil.get_data(__name__, "files/a057/add_ss_ticket/470_no_ss_ticket")
+            loaded_file = pkgutil.get_data(__name__, "files/a057/470_vanilla")
             narc_file = self.get_from_narc("a/0/5/7", 470)
             self.otpp_patch_array(narc_file, loaded_file)
 
-# Pokemon Entrance Animations
-        match option_or_setting("pokemon_entrance_animations", False):
-            case "disable_always":
-                ov_93 = self.get_overlay(93)
-                ov_93[0x3733b] = 0xe0
-                for i in (0x368c8, # my poke solo 2
-                          0x3671e, # my poke single 2
-                          0x361ac, # opp poke single 2
-                          0x35b98, 0x35c16, # wild double 5, 6
-                          0x35964, # trainer single 5, 8
-                          0x35686, 0x356ca):# wild single 4, 5
-                    ov_93[i:i+4] = b'\0\0\0\0'
-            case "disable_on_switch_and_wilds":
-                ov_93 = self.get_overlay(93)
-                ov_93[0x3733b] = 0xe0
-                for i in (0x3671e, # my poke single 2
-                          0x361ac, # opp poke single 2
-                          0x35b98, 0x35c16, # wild double 5, 6
-                          0x35686, 0x356ca):# wild single 4, 5
-                    ov_93[i:i+4] = b'\0\0\0\0'
-            case "disable_on_switch":
-                ov_93 = self.get_overlay(93)
-                ov_93[0x3733b] = 0xe0
-            case "vanilla":
-                pass
-            case _:
-                pass
-
-# Blind Trainers
-        if option_or_setting("blind_trainers", False):
-            ov_21 = self.get_overlay(21)
-            ov_21[0x2635e:0x26360] = b'\x09\xe0'
-
-# Guaranteed Catch
-        if option_or_setting("guaranteed_catch", False):
-            ov_93 = self.get_overlay(93)
-            ov_93[0x15B82:0x15B84] = b'\x00\x00'
-
-# Remove Phenomenon Items
-        if option_or_setting("remove_dust_cloud_items", False) or option_or_setting("remove_phenomenon_items", False):
-            ov_21 = self.get_overlay(21)
-            ov_21[0x22adc] = 0xb5
-            ov_21[0x22abc] = 0xc5
-
-# TMs/HMs Fully Compatible
-        if option_or_setting("tmhm_fully_compatible", False):
-            for i in range(1, 668):
-                if i == 151:
-                    continue
-                loaded_file = pkgutil.get_data(__name__, f"files/a016/tmhm_fully_compatible/{i:03d}")
-                narc_file = self.get_from_narc("a/0/1/6", i)
-                self.otpp_patch_array(narc_file, loaded_file)
-
-# Fast Egg Hatch
-        if option_or_setting("fast_hatch", False):
-            for i in range(1, 668):
-                narc_file = self.get_from_narc("a/0/1/6", i)
-                narc_file[0x13] = 0x01
-
-# Field Moves
-        ov_21 = self.get_overlay(21)
-        ov_21[0x036f8:0x036fa] = b'\xc0\x46'  # Makes the water interactable without a Pokémon that knows Surf, needed for HM03 without teaching 
-        if self.all_plugin_options.get("extra_logic", {}).get("hm_with_badges", False):
-            match option_or_setting("hm_use", False):
-                case "fast":
-                    suffix = "badgefast"
-                case "fastest":
-                    suffix = "badgefast"
-                case "vanilla":
-                    suffix = "badgevanilla"
-                case _:
-                    suffix = "badgevanilla"
-            loaded_file = pkgutil.get_data(__name__, f"files/a057/hm_use/867_{suffix}")
-            narc_file = self.get_from_narc("a/0/5/7", 867)
+        pinwheel_forest_access = self.all_plugin_options.get("extra_logic", {}).get("pinwheel_forest_access", "loot_sack_or_lenora")
+        if "loot_sack" in pinwheel_forest_access and "_or_" not in pinwheel_forest_access:
+            loaded_file = pkgutil.get_data(__name__, f"files/a057/038_lootsack")
+            narc_file = self.get_from_narc("a/0/5/7", 38)
             self.otpp_patch_array(narc_file, loaded_file)
         else:
-            match option_or_setting("hm_use", False):
-                case "fast":
-                    suffix = "fast"
-                case "fastest":
-                    suffix = "fast"
-                case "vanilla":
-                    suffix = "vanilla"
-                case _:
-                    suffix = "vanilla"
-            loaded_file = pkgutil.get_data(__name__, f"files/a057/hm_use/867_{suffix}")
-            narc_file = self.get_from_narc("a/0/5/7", 867)
+            loaded_file = pkgutil.get_data(__name__, f"files/a057/038_lenora")
+            narc_file = self.get_from_narc("a/0/5/7", 38)
             self.otpp_patch_array(narc_file, loaded_file)
-
-# Guaranteed Fishing
-        if option_or_setting("guaranteed_fishing", False):
-            for i in range(112):
-                narc_file = self.get_from_narc("a/1/2/6", i)
-                if narc_file[0x05] != 0:  # 0x32 = 50%, 0x50 = 80%, 0xFF = always
-                    narc_file[0x05:0x07] = b'\xff\xff'
-
-            ov_21 = self.get_overlay(21)
-            if self._rom.name[:9] == b'POKEMON\x20W':
-                ov_21[0x3dfd8:0x3dfda] = b'\x03\x2e'
-            else:
-                ov_21[0x3dfe0:0x3dfe2] = b'\x03\x2e'
-
-# Auto-run
-        if option_or_setting("auto_run", False):
-            ov_21 = self.get_overlay(21)
-            ov_21[0x1cee5] = 0xd1  # grid
-            ov_21[0x1dff1] = 0xd1  # rail
-
-# Guaranteed Run against wild Pokémon
-        if option_or_setting("guaranteed_escape", False):
-            ov_93 = self.get_overlay(93)
-            ov_93[0x0757e:0x07580] = b'\x11\xe0'
-
-# Bike Everywhere / Remove Surf & Bike Music
-        bike_everywhere = option_or_setting("bike_everywhere", False)
-        remove_surf_bike_music = option_or_setting("remove_surf_bike_music", False)
-        if bike_everywhere or remove_surf_bike_music:
-                    map_headers = self.get_from_narc("a/0/1/2", 0)
-                    MAP_HEADER_SIZE = 48
-                    FLAGS_OFFSET = 31  # 0x04 = bike allowed, 0x40 = surf/bike music
-                    for map_id in range(len(map_headers) // MAP_HEADER_SIZE):
-                        flags = map_id * MAP_HEADER_SIZE + FLAGS_OFFSET
-                        if bike_everywhere:
-                            map_headers[flags] |= 0x04
-                        if remove_surf_bike_music:
-                            map_headers[flags] &= ~0x40
-
-# Gym Warps
-        if option_or_setting("gym_warps", False):
-            for i in [515, 518, 519, 520, 524, 525, 527, 538, 548, 552, 564, 565, 595, 606, 615]:
-                loaded_file = pkgutil.get_data(__name__, f"files/a008/gym_warps/{i:03d}")
-                narc_file = self.get_from_narc("a/0/0/8", i)
-                self.otpp_patch_array(narc_file, loaded_file)
-
-            for i in [7, 18, 19, 29, 63, 97, 98, 108, 114, 121]:
-                loaded_file = pkgutil.get_data(__name__, f"files/a125/gym_warps/{i:03d}")
-                narc_file = self.get_from_narc("a/1/2/5", i)
-                self.otpp_patch_array(narc_file, loaded_file)
-
-# No Pickup Animation & Fanfare Skip
-        if option_or_setting("remove_pickup_animation", False):
-            for i in [862, 864]:
-                loaded_file = pkgutil.get_data(__name__, f"files/a057/remove_pickup_animation/{i:03d}")
-                narc_file = self.get_from_narc("a/0/5/7", i)
-                self.otpp_patch_array(narc_file, loaded_file)
-
-# Extra Logic Compatibility
-        if self.all_plugin_options.get("extra_logic", {}).get("extra_cut_trees", False):
-            loaded_file = pkgutil.get_data(__name__, f"files/a125/extra_cut_trees/155_cut_trees")
+        if "cut" in pinwheel_forest_access:
+            loaded_file = pkgutil.get_data(__name__, f"files/a125/155_cut_trees")
             narc_file = self.get_from_narc("a/1/2/5", 155)
             self.otpp_patch_array(narc_file, loaded_file)
         else:
-            loaded_file = pkgutil.get_data(__name__, f"files/a125/155")
+            loaded_file = pkgutil.get_data(__name__, f"files/a125/155_vanilla")
             narc_file = self.get_from_narc("a/1/2/5", 155)
             self.otpp_patch_array(narc_file, loaded_file)
 
-# Always On (Repel Prompt, Shortcuts, Delete 4, Fast Text, Field Move Text, Extra Logic Scripts)
-        for i in [21, 67, 112, 141, 163, 263, 267, 268, 271, 280, 300, 353, 356, 385]:
+
+        # Always On
+        for i in [21, 67, 112, 141, 163, 267, 268, 271, 280,
+                  283, 300, 349, 353, 356, 361, 385, 428, 429, 435]:
             loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}")
             narc_file = self.get_from_narc("a/0/0/3", i)
             self.otpp_patch_array(narc_file, loaded_file)
 
-        for i in [12, 14, 32, 36, 124, 214, 272, 292, 308, 310, 502, 504, 510, 528, 554, 556, 642, 648, 652, 866, 706, 872]:
+        for i in [12, 14, 18, 20, 32, 34, 36, 58, 62, 70, 76, 82, 88, 94, 102, 112, 120,
+                    124, 126, 128, 154, 180, 192, 194, 214, 216, 226, 228, 240, 242, 246,
+                    264, 288, 290, 292, 304, 308, 310, 316, 322, 330, 332, 334, 362, 382,
+                    384, 386, 388, 390, 394, 396, 400, 404, 410, 416, 424, 426, 428, 456,
+                    474, 502, 504, 508, 510, 526, 528, 530, 546, 554, 556, 634, 638, 642,
+                    648, 652, 658, 670, 684, 688, 690, 692, 696, 706, 710, 712, 714, 716,
+                    718, 720, 722, 724, 726, 748, 770, 774, 782, 792, 794, 834, 836, 864]:
             loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
             narc_file = self.get_from_narc("a/0/5/7", i)
             self.otpp_patch_array(narc_file, loaded_file)
 
-        for i in [16, 62, 154, 251, 252, 264, 277, 317, 321, 337, 376, 397]:
+        for i in [16, 28, 62, 251, 252, 264, 277, 317, 321, 337, 376, 397]:
             loaded_file = pkgutil.get_data(__name__, f"files/a125/{i:03d}")
             narc_file = self.get_from_narc("a/1/2/5", i)
             self.otpp_patch_array(narc_file, loaded_file)
 
-        # Text Speed Fast + Forgettable HMs
-        arm9 = self.get_arm9()
-        arm9[0x04332] = 0x02
-        if self._rom.name[:9] == b'POKEMON\x20W':
-            arm9[0x00fc4:0x00fc6] = b'\xe8\x3d'
-            arm9[0x1d300:0x1d304] = b'\x00\x20\x70\x47'
-        else:
-            arm9[0x00fc4:0x00fc6] = b'\xf4\x3d'
-            arm9[0x1d2e4:0x1d2e8] = b'\x00\x20\x70\x47'
+
+        script_bytes_866 = self.get_from_narc("a/0/5/7", 866)
+        script_file_866 = disassemble(script_bytes_866)
+
+        script_0_label = script_file_866.script_links[0]
+        script_0_address = script_file_866.find_label(script_0_label)
+        flags_routine_label = script_file_866.lines[script_0_address + 1].parts[1]
+        flags_routine_address = script_file_866.find_label(flags_routine_label)
+        insert_address = flags_routine_address
+        while script_file_866.lines[insert_address].parts[0] != "VMReturn":
+            insert_address += 1
+        script_file_866.lines[insert_address:insert_address] = [
+            Line("command", ["WorkSetConst", 0x407B, 3]),
+            Line("command", ["WorkSetConst", 0x407A, 2]),
+            Line("command", ["FlagSet", 508]),
+            Line("command", ["FlagSet", 511]),
+            Line("command", ["FlagSet", 514]),
+            Line("command", ["FlagSet", 515]),
+            Line("command", ["FlagSet", 521]),
+            Line("command", ["FlagSet", 520]),
+            Line("command", ["FlagSet", 522]),
+            Line("command", ["FlagSet", 638]),
+            Line("command", ["FlagSet", 898]),
+            Line("command", ["FlagReset", 523]),
+            Line("command", ["FlagReset", 524]),
+            Line("command", ["FlagReset", 525]),
+            Line("command", ["FlagReset", 528]),
+            Line("command", ["FlagReset", 2436]),
+            Line("command", ["FlagSet", 574]),
+            Line("command", ["FlagSet", 635]),
+            Line("command", ["FlagReset", 675]),
+            Line("command", ["FlagSet", 561]),
+            Line("command", ["WorkSetConst", 0x40E7, 1]),
+        ]
+        script_bytes_866[:] = assemble(script_file_866)
+
+
 
 
 # Just run this python script and it will pack this plugin into an apworld file for you.
