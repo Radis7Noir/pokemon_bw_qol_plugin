@@ -128,8 +128,8 @@ class Plugin(PluginProtocol):
         ov_21 = self.get_overlay(21)
         ov_21[0x036f8:0x036fa] = b'\xc0\x46'  # Makes the water interactable without a Pokémon that knows Surf
         hm_use = option_or_setting("hm_use", "vanilla")
-        badge_req = self.all_plugin_options.get("extra_logic", {}).get("hm_badge_requirement", False)
-        no_teaching = self.all_plugin_options.get("extra_logic", {}).get("hm_without_teaching", False)
+        badge_req = self.slot_data.get("hm_badge_requirement", False)
+        no_teaching = self.slot_data.get("hm_without_teaching", False)
         option_2 = ""
         option_3 = ""
         if "fast" in hm_use:
@@ -234,7 +234,7 @@ class Plugin(PluginProtocol):
 
 
         # Extra Logic Compatibility
-        if self.all_plugin_options.get("extra_logic", {}).get("add_ss_ticket", False):
+        if self.slot_data.get("add_ss_ticket", False):
             loaded_file = pkgutil.get_data(__name__, "files/a057/470_ss_ticket")
             narc_file = self.get_from_narc("a/0/5/7", 470)
             self.otpp_patch_array(narc_file, loaded_file)
@@ -243,7 +243,7 @@ class Plugin(PluginProtocol):
             narc_file = self.get_from_narc("a/0/5/7", 470)
             self.otpp_patch_array(narc_file, loaded_file)
 
-        pinwheel_forest_access = self.all_plugin_options.get("extra_logic", {}).get("pinwheel_forest_access", "loot_sack_or_lenora")
+        pinwheel_forest_access = self.slot_data.get("pinwheel_forest_access", "loot_sack_or_lenora")
         if "cut" in pinwheel_forest_access or "lenora" not in pinwheel_forest_access:
             loaded_file = pkgutil.get_data(__name__, f"files/a057/038_lootsack")
             narc_file = self.get_from_narc("a/0/5/7", 38)
@@ -280,7 +280,7 @@ class Plugin(PluginProtocol):
             narc_file = self.get_from_narc("a/0/5/7", i)
             self.otpp_patch_array(narc_file, loaded_file)
 
-        for i in [251, 252, 264, 277, 337, 376]:
+        for i in [251, 252, 264, 277, 376]:
             loaded_file = pkgutil.get_data(__name__, f"files/a125/{i:03d}")
             narc_file = self.get_from_narc("a/1/2/5", i)
             self.otpp_patch_array(narc_file, loaded_file)
