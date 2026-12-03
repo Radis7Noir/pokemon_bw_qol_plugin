@@ -244,7 +244,7 @@ class Plugin(PluginProtocol):
             self.otpp_patch_array(narc_file, loaded_file)
 
         pinwheel_forest_access = self.all_plugin_options.get("extra_logic", {}).get("pinwheel_forest_access", "loot_sack_or_lenora")
-        if "loot_sack" in pinwheel_forest_access and "_or_" not in pinwheel_forest_access:
+        if "cut" in pinwheel_forest_access or "lenora" not in pinwheel_forest_access:
             loaded_file = pkgutil.get_data(__name__, f"files/a057/038_lootsack")
             narc_file = self.get_from_narc("a/0/5/7", 38)
             self.otpp_patch_array(narc_file, loaded_file)
@@ -252,7 +252,7 @@ class Plugin(PluginProtocol):
             loaded_file = pkgutil.get_data(__name__, f"files/a057/038_lenora")
             narc_file = self.get_from_narc("a/0/5/7", 38)
             self.otpp_patch_array(narc_file, loaded_file)
-        if "cut" in pinwheel_forest_access:
+        if "cut" in pinwheel_forest_access :
             loaded_file = pkgutil.get_data(__name__, f"files/a125/155_cut_trees")
             narc_file = self.get_from_narc("a/1/2/5", 155)
             self.otpp_patch_array(narc_file, loaded_file)
@@ -275,12 +275,12 @@ class Plugin(PluginProtocol):
                     384, 386, 388, 390, 394, 396, 400, 404, 410, 416, 424, 426, 428, 456,
                     474, 502, 504, 508, 510, 526, 528, 530, 546, 554, 556, 634, 638, 642,
                     648, 652, 658, 670, 684, 688, 690, 692, 696, 706, 710, 712, 714, 716,
-                    718, 720, 722, 724, 726, 748, 770, 774, 782, 792, 794, 836, 864]:
+                    718, 720, 722, 724, 726, 748, 770, 774, 780, 782, 792, 794, 836, 864]:
             loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
             narc_file = self.get_from_narc("a/0/5/7", i)
             self.otpp_patch_array(narc_file, loaded_file)
 
-        for i in [16, 28, 62, 251, 252, 264, 277, 317, 321, 337, 376, 397]:
+        for i in [251, 252, 264, 277, 337, 376]:
             loaded_file = pkgutil.get_data(__name__, f"files/a125/{i:03d}")
             narc_file = self.get_from_narc("a/1/2/5", i)
             self.otpp_patch_array(narc_file, loaded_file)
@@ -320,6 +320,13 @@ class Plugin(PluginProtocol):
             Line("command", ["WorkSetConst", 0x40E7, 1]),
         ]
         script_bytes_866[:] = assemble(script_file_866)
+
+
+        if not any(p.name == "Pokemon BW Extra Logic Plugin" for p in self.all_plugins):
+            for i in [16, 28, 62, 317, 321, 389, 397]:
+                loaded_file = pkgutil.get_data(__name__, f"files/a125/{i:03d}")
+                narc_file = self.get_from_narc("a/1/2/5", i)
+                self.otpp_patch_array(narc_file, loaded_file)
 
 
 
