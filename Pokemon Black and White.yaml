@@ -29,6 +29,10 @@ name: Player{number}
 description: Default Pokemon Black and White Template
 
 game: Pokemon Black and White
+requires:
+  version: 0.6.8 # Version of Archipelago required for this yaml to work as expected.
+  game:
+    Pokemon Black and White: 0.4.6 # Version of the world required for this yaml to work as expected.
 
 Pokemon Black and White:
   ################
@@ -734,8 +738,8 @@ Pokemon Black and White:
     # - **Randomized** - All seasons are unlockable by items that get shuffled
     #     into the item pool. They can as well be changed by an NPC in Nimbasa
     #     City, with one season being unlocked from the beginning.
-    vanilla: 50
-    changeable: 0
+    vanilla: 0
+    changeable: 50
     randomized: 0
 
   modify_item_pool:
@@ -771,9 +775,6 @@ Pokemon Black and White:
     # Excludes these items from being thrown into the item pool as filler items.
     []
 
-  #################
-  # Miscellaneous #
-  #################
   adjust_levels:
     # Adjusts the levels of wild and trainer pokemon to have a consistent level
     # curve in all areas, including vanilla post-game areas (regardless of
@@ -857,6 +858,28 @@ Pokemon Black and White:
     dexsanity_friendly: 0
     randomized_12: 0
 
+  replace_evo_methods:
+    # Replaces certain vanilla evolution methods with other methods that are
+    # easier to achieve. This also excludes them from randomized evolutions.
+    # Trade and time based evolutions are always replaced/excluded.
+    # You can add as many of the following modifiers as you want.
+    # 
+    # - **Locations** - Replaces evolutions requiring a magnetic place, the mossy
+    #     rock, or the ice rock with using a thunder stone, leaf stone, and shiny
+    #     stone (respectively).
+    # - **Friendship** - Replaces friendship based evolutions with level up evolutions.
+    # - **PID** - Replaces personality value based evolutions. Gender dependant
+    #     evolutions lose their gender dependency, Wurmple's random evolutions
+    #     will require a Butterfree/Venomoth in your party, and Burmy will also
+    #     evolve into Mothim while having a Venomoth in your party. Be aware that
+    #     this can lead to affected pokemon changing their gender when evolved.
+    # - **Stats** - Replaces Tyrogue's stat based evolutions with level up while
+    #     holding a protein, iron, or carbos.
+    []
+
+  #################
+  # Miscellaneous #
+  #################
   exp_multiplier:
     # Multiplies the experience points received from defeating wild and trainer
     # pokemon. This can also be changed ingame afterwards.
@@ -879,25 +902,6 @@ Pokemon Black and White:
     # option entirely.
     'false': 50
     'true': 0
-
-  replace_evo_methods:
-    # Replaces certain vanilla evolution methods with other methods that are
-    # easier to achieve. This also excludes them from randomized evolutions.
-    # Trade and time based evolutions are always replaced/excluded.
-    # You can add as many of the following modifiers as you want.
-    # 
-    # - **Locations** - Replaces evolutions requiring a magnetic place, the mossy
-    #     rock, or the ice rock with using a thunder stone, leaf stone, and shiny
-    #     stone (respectively).
-    # - **Friendship** - Replaces friendship based evolutions with level up evolutions.
-    # - **PID** - Replaces personality value based evolutions. Gender dependant
-    #     evolutions lose their gender dependency, Wurmple's random evolutions
-    #     will require a Butterfree/Venomoth in your party, and Burmy will also
-    #     evolve into Mothim while having a Venomoth in your party. Be aware that
-    #     this can lead to affected pokemon changing their gender when evolved.
-    # - **Stats** - Replaces Tyrogue's stat based evolutions with level up while
-    #     holding a protein, iron, or carbos.
-    []
 
   master_ball_seller:
     # Adds the possibility to buy or obtain an unlimited amount of Master Balls.
@@ -955,46 +959,47 @@ Pokemon Black and White:
     qol:
       # Sets some quality of life options. Most of these cannot be changed in game,
       # but they can be changed later by adding them to the host.yaml file.
+      # Requires the QoL plugin. The host does not need to install the QoL plugin.
       #
-      # auto_run: 'false'/'true' - Sets the default player movement. If enabled, holding B makes the player walk.
+      # auto_run: false/true - Sets the default player movement. If enabled, holding B makes the player walk.
       # battle_scene: 'off'/'on' - Sets whether move animations are played in battle.
       # battle_style: switch/set - Sets whether you are asked to switch between trainer Pokémon?
-      # bike_everywhere: 'false'/'true' - If enabled, the player can ride the Bicycle everywhere.
-      # blind_trainers: 'false'/'true' - Sets whether trainers will see you without talking to them directly.
-      # fast_hatch: 'false'/'true' - Sets whether eggs take a single cycle to hatch.
-      # guaranteed_catch: 'false'/'true' - Sets whether balls have a 100% success rate.
-      # guaranteed_escape:'false'/'true' - Sets whether running from wild battles always succeeds. Trapping moves and abilities will still block escapes.
-      # guaranteed_fishing: 'false'/'true' - Sets whether fishing always succeeds. Also makes the reeling time window infinite.
-      # gym_warps: 'false'/'true' - Adds warp pads to every gym to skip the puzzles.
+      # bike_everywhere: false/true - If enabled, the player can ride the Bicycle everywhere.
+      # blind_trainers: false/true - Sets whether trainers will see you without talking to them directly.
+      # fast_hatch: false/true - Sets whether eggs take a single cycle to hatch.
+      # guaranteed_catch: false/true - Sets whether balls have a 100% success rate.
+      # guaranteed_escape:false/true - Sets whether running from wild battles always succeeds. Trapping moves and abilities will still block escapes.
+      # guaranteed_fishing: false/true - Sets whether fishing always succeeds. Also makes the reeling time window infinite.
+      # gym_warps: false/true - Adds warp pads to every gym to skip the puzzles.
       # hm_use: vanilla/fast - Sets whether field moves trigger a dialog prompt and a cut-in.
-      # instant_text: 'false'/'true' - Sets whether the game text should appear instantly. Bind a turbo key to A/B in BizHawk for a turbo A/B effect.
+      # instant_text: false/true - Sets whether the game text should appear instantly. Bind a turbo key to A/B in BizHawk for a turbo A/B effect.
       # pokemon_entrance_animations: - Sets what animations will be played at the beginning of a battle.
       #    vanilla: Show all animations
       #    disable_on_switch: The ball throw animation when the player and trainers switch Pokémon is disabled.
       #    disable_on_switch_and_wilds: Additionnally removes the player's lead entrance animation against wilds.
       #    disable_always: Additionnally removes the player's lead entrance animation against trainers.
-      # remove_phenomenon_items: 'false'/'true' - Sets whether phenomena have a chance to give items instead of an encounter.
-      # remove_pickup_animation: 'false'/'true' - Sets whether the player takes the pose when picking up items. If enabled, most fanfares are also skippable.
-      # remove_surf_bike_music: 'false'/'true' - Sets whether the BGM changes when riding the bicycle or surfing.
-      # skip_intro: 'false'/'true' - Sets whether the Juniper talk at the beginning of the game should be skipped. The YAML name is chosen as trainer name.
+      # remove_phenomenon_items: false/true - Sets whether phenomena have a chance to give items instead of an encounter.
+      # remove_pickup_animation: false/true - Sets whether the player takes the pose when picking up items. If enabled, most fanfares are also skippable.
+      # remove_surf_bike_music: false/true - Sets whether the BGM changes when riding the bicycle or surfing.
+      # skip_intro: false/true - Sets whether the Juniper talk at the beginning of the game should be skipped. The YAML name is chosen as trainer name.
       # skip_intro_gender: male/female - Sets the playable character's gender when intro_skip is on.
-      auto_run: 'false'
+      auto_run: false
       battle_scene: 'on'
-      battle_style: 'switch'
-      bike_everywhere: 'false'
-      blind_trainers: 'false'
-      fast_hatch: 'false'
-      guaranteed_catch: 'false'
-      guaranteed_escape: 'false'
-      guaranteed_fishing: 'false'
-      gym_warps: 'false'
+      battle_style: switch
+      bike_everywhere: false
+      blind_trainers: false
+      fast_hatch: false
+      guaranteed_catch: false
+      guaranteed_escape: false
+      guaranteed_fishing: false
+      gym_warps: false
       hm_use: vanilla
-      instant_text: 'false'
+      instant_text: false
       pokemon_entrance_animations: vanilla
-      remove_phenomenon_items: 'false'
-      remove_pickup_animation: 'false'
-      remove_surf_bike_music: 'false'
-      skip_intro: 'false'
+      remove_phenomenon_items: false
+      remove_pickup_animation: false
+      remove_surf_bike_music: false
+      skip_intro: false
       skip_intro_gender: {male: 50, female: 50}
 
   ###########################
