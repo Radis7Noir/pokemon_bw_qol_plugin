@@ -27,7 +27,12 @@ class Plugin(PluginProtocol):
 
     def patch(self):
         from worlds.pokemon_bw.patch.script_editing import disassemble, assemble, Line
+        from worlds.pokemon_bw.data.version import version
 
+
+        # Version Check
+        if not (0, 4, 10) < version < (0, 5, 0):
+            raise Exception("Version mismatch detected. The installed Extra Logic plugin is only compatible with v0.4.x of the main BW apworld, starting with v0.4.10. Please update or delete the plugin apworld in the custom_worlds folder.")
 
         option_or_setting = self.get_option if self.domain in self.all_plugin_options else self.get_setting
 
