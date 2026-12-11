@@ -31,7 +31,7 @@ class Plugin(PluginProtocol):
 
 
         # Version Check
-        if not (0, 4, 10) < version < (0, 5, 0):
+        if not (0, 4, 10) <= version < (0, 5, 0):
             raise Exception("Version mismatch detected. The installed Extra Logic plugin is only compatible with v0.4.x of the main BW apworld, starting with v0.4.10. Please update or delete the plugin apworld in the custom_worlds folder.")
 
         option_or_setting = self.get_option if self.domain in self.all_plugin_options else self.get_setting
@@ -179,6 +179,7 @@ class Plugin(PluginProtocol):
                           0x35964, # trainer single 5, 8
                           0x35686, 0x356ca):# wild single 4, 5
                     ov_93[i:i+4] = b'\0\0\0\0'
+
             case "disable_on_switch_and_wilds":
                 ov_93 = self.get_overlay(93)
                 ov_93[0x3733b] = 0xe0
@@ -268,9 +269,17 @@ class Plugin(PluginProtocol):
 
 
         # Always On
-        for i in [21, 67, 112, 141, 163, 267, 268, 271, 280,
+        for i in [21, 141, 163, 267, 268, 271, 280,
                   283, 300, 349, 353, 356, 361, 385, 428, 429, 435]:
             loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}")
+            narc_file = self.get_from_narc("a/0/0/3", i)
+            self.otpp_patch_array(narc_file, loaded_file)
+
+        suffix = ""
+        if self.general_options["funny_dialog"]:
+            suffix = "_funny"
+        for i in [67, 112]:
+            loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}{suffix}")
             narc_file = self.get_from_narc("a/0/0/3", i)
             self.otpp_patch_array(narc_file, loaded_file)
 
@@ -302,6 +311,7 @@ class Plugin(PluginProtocol):
         while script_file_866.lines[insert_address].parts[0] != "VMReturn":
             insert_address += 1
         script_file_866.lines[insert_address:insert_address] = [
+            Line("command", ["FlagSet", 2402]),
             Line("command", ["WorkSetConst", 0x407B, 3]),
             Line("command", ["WorkSetConst", 0x407A, 2]),
             Line("command", ["FlagSet", 508]),
