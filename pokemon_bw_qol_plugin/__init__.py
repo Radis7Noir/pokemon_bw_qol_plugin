@@ -276,7 +276,7 @@ class Plugin(PluginProtocol):
             self.otpp_patch_array(narc_file, loaded_file)
 
         suffix = ""
-        if self.general_options["funny_dialog"]:
+        if self.general_options.get("funny_dialog", False) == "true":
             suffix = "_funny"
         for i in [67, 112]:
             loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}{suffix}")
@@ -332,6 +332,7 @@ class Plugin(PluginProtocol):
             Line("command", ["FlagSet", 635]),
             Line("command", ["FlagReset", 675]),
             Line("command", ["FlagSet", 561]),
+            Line("command", ["FlagSet", 563]),
             Line("command", ["WorkSetConst", 0x40E7, 1]),
         ]
         script_bytes_866[:] = assemble(script_file_866)
