@@ -1,7 +1,7 @@
 # Pokémon BW QoL APworld Plugin
 An optional APworld that adds some QoL features to the main BW APworld
 
-The latest version of the main APworld (0.4.x) is only compatible with v2.0.0 or later of the plugin.
+The latest version of this plugin (v2.0.x) is comptabile with v0.4.10+ of the main BW APworld.
 
 ## Features
 ### ROM Changes
@@ -18,33 +18,35 @@ The latest version of the main APworld (0.4.x) is only compatible with v2.0.0 or
 ```
   plugin_options:
     qol:
-      auto_run: 'false'
+      auto_run: false
       battle_scene: 'on'
-      battle_style: 'switch'
-      bike_everywhere: 'false'
-      blind_trainers: 'false'
-      fast_hatch: 'false'
-      guaranteed_catch: 'false'
-      guaranteed_escape: 'false'
-      guaranteed_fishing: 'false'
-      gym_warps: 'false'
+      battle_style: switch
+      bike_everywhere: false
+      blind_trainers: false
+      fast_hatch: false
+      guaranteed_catch: false
+      guaranteed_escape: false
+      guaranteed_fishing: false
+      gym_warps: false
       hm_use: vanilla
-      instant_text: 'false'
+      instant_text: false
       pokemon_entrance_animations: vanilla
-      remove_phenomenon_items: 'false'
-      remove_pickup_animation: 'false'
-      remove_surf_bike_music: 'false'
-      skip_intro: 'false'
-      skip_intro_gender:
-        male: 50
-        female: 50
+      remove_phenomenon_items: false
+      remove_pickup_animation: false
+      remove_surf_bike_music: false
+      skip_intro: false
+      skip_intro_gender: {male: 50, female: 50}
 ```
 - Change the above options as seen fit and generate the seed as usual
   - When running the .apwhite/.apblack/.apbw patch, the produced .nds file should include the features that have been activated.
 
 ## Credits
 ### Contributors
-- Slimey for creating the BW apworld, the plugin system and helping me with the code. They also made the `pokemon_entrance_animations` option and adapted the Skip Intro tutorial made by Delta (Mi460) as well as the Instant Text code.
+- Slimey for creating the BW apworld, the plugin system and helping me with the code. They also made the `pokemon_entrance_animations` option and adapted the Skip Intro tutorial made by Delta (Mi460) as well as the Instant Text code
+- The PokéTracker Pals team for testing and giving suggestions
+  - Pain_Seer
+  - palex00
+  - Seafo
 
 ### Tools and Resources
 - The Kingdom of DS Hacking Discord server for various tutorials and offsets
@@ -59,4 +61,4 @@ This project does not contain AI generated art or assets. Claude (an LLM) was us
  - Debug code
  - Fix code
 
-This should not represent more than 5% of the work done for the entire project and it is no longer used since v2.0.0. Everything was reviewed and tested manually.
+This should not represent more than 5% of the work done for the entire project and it is no longer used since v2.0.0. Everything is reviewed and tested manually.
