@@ -61,4 +61,4 @@ This project does not contain AI generated art or assets. Claude (an LLM) was us
  - Debug code
  - Fix code
 
-This should not represent more than 5% of the work done for the entire project and it is no longer used since v2.0.0. Everything is reviewed and tested manually.
+This should not represent more than 5% of the work done for the entire project and it is no longer used since v2.0.0. Everything was reviewed and tested manually.
