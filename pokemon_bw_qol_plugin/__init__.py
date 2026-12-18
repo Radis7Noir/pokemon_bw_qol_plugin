@@ -22,7 +22,7 @@ class Plugin(PluginProtocol):
 
     name = "Pokemon BW QoL Plugin"
     domain = "qol"
-    version = "2.0.0"
+    version = "2.0.1"
     author = "RadisNoir"
 
     def patch(self):
