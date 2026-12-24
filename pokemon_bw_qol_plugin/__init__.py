@@ -285,11 +285,11 @@ class Plugin(PluginProtocol):
 
         for i in [12, 14, 18, 20, 32, 34, 36, 58, 62, 70, 76, 82, 88, 94, 102, 112, 120,
                     124, 126, 128, 154, 180, 192, 194, 214, 216, 226, 228, 240, 242, 246,
-                    264, 288, 290, 292, 304, 308, 310, 316, 322, 330, 332, 334, 362, 382,
+                    264, 288, 290, 304, 308, 310, 316, 322, 330, 332, 334, 362, 382,
                     384, 386, 388, 390, 394, 396, 400, 404, 410, 416, 424, 426, 428, 456,
                     474, 502, 504, 508, 510, 526, 528, 530, 546, 554, 556, 634, 638, 642,
-                    648, 652, 658, 670, 684, 688, 690, 692, 696, 706, 710, 712, 714, 716,
-                    718, 720, 722, 724, 726, 748, 770, 774, 780, 782, 792, 794, 836, 864]:
+                    648, 652, 658, 670, 684, 688, 690, 692, 696, 706, 710,
+                    748, 770, 774, 780, 782, 792, 794, 836, 864]:
             loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
             narc_file = self.get_from_narc("a/0/5/7", i)
             self.otpp_patch_array(narc_file, loaded_file)
@@ -334,12 +334,28 @@ class Plugin(PluginProtocol):
             Line("command", ["FlagSet", 561]),
             Line("command", ["FlagSet", 563]),
             Line("command", ["WorkSetConst", 0x40E7, 1]),
+            Line("command", ["FlagSet", 136]),
+            Line("command", ["FlagSet", 137]),
+            Line("command", ["FlagSet", 138]),
+            Line("command", ["FlagSet", 139]),
+            Line("command", ["FlagSet", 140]),
+            Line("command", ["FlagSet", 141]),
+            Line("command", ["FlagSet", 142]),
+            Line("command", ["FlagSet", 143]),
         ]
         script_bytes_866[:] = assemble(script_file_866)
 
 
         if not any(p.name == "Pokemon BW Extra Logic Plugin" for p in self.all_plugins):
-            for i in [16, 28, 62, 317, 321, 389, 397]:
+            for i in [141, 388, 389, 390, 391, 392, 393, 394, 395]:
+                loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}")
+                narc_file = self.get_from_narc("a/0/0/3", i)
+                self.otpp_patch_array(narc_file, loaded_file)
+            for i in [272, 292, 712, 714, 716, 718, 720, 722, 724, 726]:
+                loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
+                narc_file = self.get_from_narc("a/0/5/7", i)
+                self.otpp_patch_array(narc_file, loaded_file)
+            for i in [16, 28, 62, 317, 321, 356, 357, 357, 359, 360, 361, 362, 363, 389, 397]:
                 loaded_file = pkgutil.get_data(__name__, f"files/a125/{i:03d}")
                 narc_file = self.get_from_narc("a/1/2/5", i)
                 self.otpp_patch_array(narc_file, loaded_file)
