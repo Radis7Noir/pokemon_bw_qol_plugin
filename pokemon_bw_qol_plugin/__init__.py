@@ -22,7 +22,7 @@ class Plugin(PluginProtocol):
 
     name = "Pokemon BW QoL Plugin"
     domain = "qol"
-    version = "2.0.1"
+    version = "2.1.0"
     author = "RadisNoir"
 
     def patch(self):
@@ -32,7 +32,7 @@ class Plugin(PluginProtocol):
 
         # Version Check
         if not (0, 4, 10) <= version < (0, 5, 0):
-            raise Exception("Version mismatch detected. The installed Extra Logic plugin is only compatible with v0.4.x of the main BW apworld, starting with v0.4.10. Please update or delete the plugin apworld in the custom_worlds folder.")
+            raise Exception("Version mismatch detected. The installed QoL plugin is only compatible with v0.4.x of the main BW apworld, starting with v0.4.10. Please update or delete the plugin apworld in the custom_worlds folder.")
 
         option_or_setting = self.get_option if self.domain in self.all_plugin_options else self.get_setting
 
@@ -269,7 +269,7 @@ class Plugin(PluginProtocol):
 
 
         # Always On
-        for i in [21, 141, 163, 267, 268, 271, 280,
+        for i in [21, 163, 267, 268, 271, 280,
                   283, 300, 349, 353, 356, 361, 385, 428, 429, 435]:
             loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}")
             narc_file = self.get_from_narc("a/0/0/3", i)
@@ -355,7 +355,7 @@ class Plugin(PluginProtocol):
                 loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
                 narc_file = self.get_from_narc("a/0/5/7", i)
                 self.otpp_patch_array(narc_file, loaded_file)
-            for i in [16, 28, 62, 317, 321, 356, 357, 357, 359, 360, 361, 362, 363, 389, 397]:
+            for i in [16, 28, 62, 317, 321, 356, 357, 358, 359, 360, 361, 362, 363, 389, 397]:
                 loaded_file = pkgutil.get_data(__name__, f"files/a125/{i:03d}")
                 narc_file = self.get_from_narc("a/1/2/5", i)
                 self.otpp_patch_array(narc_file, loaded_file)
