@@ -270,7 +270,7 @@ class Plugin(PluginProtocol):
 
         # Always On
         for i in [21, 163, 267, 268, 271, 280,
-                  283, 300, 349, 353, 356, 361, 385, 428, 429, 435]:
+                  283, 300, 314, 349, 353, 356, 361, 385, 428, 429, 435]:
             loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}")
             narc_file = self.get_from_narc("a/0/0/3", i)
             self.otpp_patch_array(narc_file, loaded_file)
@@ -289,7 +289,7 @@ class Plugin(PluginProtocol):
                     384, 386, 388, 390, 394, 396, 400, 404, 410, 416, 424, 426, 428, 456,
                     474, 502, 504, 508, 510, 526, 528, 530, 546, 554, 556, 634, 638, 642,
                     648, 652, 658, 670, 684, 688, 690, 692, 696, 706, 710,
-                    748, 770, 774, 780, 782, 792, 794, 836, 864]:
+                    748, 770, 774, 780, 782, 792, 794, 836, 864, 868]:
             loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
             narc_file = self.get_from_narc("a/0/5/7", i)
             self.otpp_patch_array(narc_file, loaded_file)
