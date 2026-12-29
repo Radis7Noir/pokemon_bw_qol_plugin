@@ -3,6 +3,7 @@
 ## ROM Changes
 
 ### General
+- A Go Home option in the AP menu allows the player to instantly warp back in the Player's House
 - The game starts with the Pokédex unlocked
 - The NPCs and the camera move faster during most cutscenes
 - There is a shortcut prompt to skip Skyarrow Bridge
