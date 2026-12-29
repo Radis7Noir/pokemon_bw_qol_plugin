@@ -17,6 +17,18 @@ except ImportError:
     DEV = False
 
 
+def resolve_bool(value: bool | int | str) -> bool:
+    if isinstance(value, str):
+        value = value.strip().casefold()  # remove whitespace and make all letters lowercase
+        if value == "true":
+            return True
+        elif value == "false":
+            return False
+        else:
+            return False
+    return bool(value)
+
+
 # This has to exactly be named "Plugin" and should inherit from "PluginProtocol"
 class Plugin(PluginProtocol):
 
@@ -37,7 +49,7 @@ class Plugin(PluginProtocol):
         option_or_setting = self.get_option if self.domain in self.all_plugin_options else self.get_setting
 
         # Auto-run
-        if option_or_setting("auto_run", False):
+        if resolve_bool(option_or_setting("auto_run", False)):
             ov_21 = self.get_overlay(21)
             ov_21[0x1cee5] = 0xd1  # grid
             ov_21[0x1dff1] = 0xd1  # rail
@@ -62,7 +74,7 @@ class Plugin(PluginProtocol):
 
 
         # Better Marts
-        if option_or_setting("better_marts", False):
+        if resolve_bool(option_or_setting("better_marts", False)):
             for i in [3, 13, 25, 46, 70, 104, 114, 120, 127, 437, 446, 452, 467]:
                 loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}")
                 narc_file = self.get_from_narc("a/0/0/3", i)
@@ -74,8 +86,8 @@ class Plugin(PluginProtocol):
 
 
         # Bike Everywhere / Remove Surf & Bike Music
-        bike_everywhere = option_or_setting("bike_everywhere", False)
-        remove_surf_bike_music = option_or_setting("remove_surf_bike_music", False)
+        bike_everywhere = resolve_bool(option_or_setting("bike_everywhere", False))
+        remove_surf_bike_music = resolve_bool(option_or_setting("remove_surf_bike_music", False))
         if bike_everywhere or remove_surf_bike_music:
                     map_headers = self.get_from_narc("a/0/1/2", 0)
                     MAP_HEADER_SIZE = 48
@@ -89,26 +101,26 @@ class Plugin(PluginProtocol):
 
 
         # Blind Trainers
-        if option_or_setting("blind_trainers", False):
+        if resolve_bool(option_or_setting("blind_trainers", False)):
             ov_21 = self.get_overlay(21)
             ov_21[0x2635e:0x26360] = b'\x09\xe0'
 
 
         # Fast Egg Hatch
-        if option_or_setting("fast_hatch", False):
+        if resolve_bool(option_or_setting("fast_hatch", False)):
             for i in range(1, 668):
                 narc_file = self.get_from_narc("a/0/1/6", i)
                 narc_file[0x13] = 0x01
 
 
         # Guaranteed Catch
-        if option_or_setting("guaranteed_catch", False):
+        if resolve_bool(option_or_setting("guaranteed_catch", False)):
             ov_93 = self.get_overlay(93)
             ov_93[0x15B82:0x15B84] = b'\x00\x00'
 
 
         # Guaranteed Fishing
-        if option_or_setting("guaranteed_fishing", False):
+        if resolve_bool(option_or_setting("guaranteed_fishing", False)):
             for i in range(112):
                 narc_file = self.get_from_narc("a/1/2/6", i)
                 if narc_file[0x05] != 0:  # 0x32 = 50%, 0x50 = 80%, 0xFF = always
@@ -123,13 +135,13 @@ class Plugin(PluginProtocol):
 
 
         # Guaranteed Escape
-        if option_or_setting("guaranteed_escape", False):
+        if resolve_bool(option_or_setting("guaranteed_escape", False)):
             ov_93 = self.get_overlay(93)
             ov_93[0x0757e:0x07580] = b'\x11\xe0'
 
 
         # Gym Warps
-        if option_or_setting("gym_warps", False):
+        if resolve_bool(option_or_setting("gym_warps", False)):
             for i in [515, 518, 519, 520, 524, 525, 527, 538, 548, 552, 564, 565, 595, 606, 615]:
                 loaded_file = pkgutil.get_data(__name__, f"files/a008/{i:03d}")
                 narc_file = self.get_from_narc("a/0/0/8", i)
@@ -165,7 +177,7 @@ class Plugin(PluginProtocol):
         # Instant Text
         arm9 = self.get_arm9()
         arm9[0x04332] = 0x02 # Text Speed Fast
-        if option_or_setting("instant_text", False):
+        if resolve_bool(option_or_setting("instant_text", False)):
             arm9 = self.get_arm9()
             if self._rom.name[:9] == b'POKEMON\x20W':
                 arm9[0x18fda:0x18fe0] = b'\x00\x28\xc0\x46\xc0\x46'
@@ -208,14 +220,14 @@ class Plugin(PluginProtocol):
 
 
         # Remove Phenomenon Items
-        if option_or_setting("remove_phenomenon_items", False):
+        if resolve_bool(option_or_setting("remove_phenomenon_items", False)):
             ov_21 = self.get_overlay(21)
             ov_21[0x22adc] = 0xb5  # Dust Clouds
             ov_21[0x22abc] = 0xc5  # Shadows
 
 
         # Remove Pick Up Animation
-        if option_or_setting("remove_pickup_animation", False):
+        if resolve_bool(option_or_setting("remove_pickup_animation", False)):
             for i in [862]:
                 loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
                 narc_file = self.get_from_narc("a/0/5/7", i)
@@ -223,7 +235,7 @@ class Plugin(PluginProtocol):
 
 
         # Skip Intro
-        if option_or_setting("skip_intro", False):
+        if resolve_bool(option_or_setting("skip_intro", False)):
             name = self.patch_instance.player_name[:7]  # Player name from the yaml
             output = bytearray()
             from_int = lambda num: num.to_bytes(2, byteorder="little")
