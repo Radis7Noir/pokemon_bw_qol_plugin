@@ -21,6 +21,7 @@ The latest version of this plugin (v2.0.x) is comptabile with v0.4.10+ of the ma
       auto_run: false
       battle_scene: 'on'
       battle_style: switch
+      better_marts: false
       bike_everywhere: false
       blind_trainers: false
       fast_hatch: false

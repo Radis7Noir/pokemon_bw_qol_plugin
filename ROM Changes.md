@@ -14,6 +14,7 @@
   - Running away or defeating it will continue the story
   - The legendary will still be catchable at the top of Dragonspiral Tower
   - If caught, it will not be forcefully placed in the first slot of the team
+- The Pokémon League common shop has access to more shops
 
 ### Nuvema Town to Striaton City
 - Mom gives the Map Town and the Running Shoes with the X-Transceiver
