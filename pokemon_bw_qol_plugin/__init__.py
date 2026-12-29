@@ -22,7 +22,7 @@ class Plugin(PluginProtocol):
 
     name = "Pokemon BW QoL Plugin"
     domain = "qol"
-    version = "2.1.0"
+    version = "2.2.0"
     author = "RadisNoir"
 
     def patch(self):
@@ -31,8 +31,8 @@ class Plugin(PluginProtocol):
 
 
         # Version Check
-        if not (0, 4, 10) <= version < (0, 5, 0):
-            raise Exception("Version mismatch detected. The installed QoL plugin is only compatible with v0.4.x of the main BW apworld, starting with v0.4.10. Please update or delete the plugin apworld in the custom_worlds folder.")
+        if not (0, 4, 12) <= version < (0, 5, 0):
+            raise Exception("Version mismatch detected. The installed QoL plugin is only compatible with v0.4.x of the main BW apworld, starting with v0.4.12. Please update or delete the plugin apworld in the custom_worlds folder.")
 
         option_or_setting = self.get_option if self.domain in self.all_plugin_options else self.get_setting
 
@@ -59,6 +59,18 @@ class Plugin(PluginProtocol):
             case "set":
                 arm9 = self.get_arm9()
                 arm9[0x04346] = 0x0a
+
+
+        # Better Marts
+        if option_or_setting("better_marts", False):
+            for i in [3, 13, 25, 46, 70, 104, 114, 120, 127, 437, 446, 452, 467]:
+                loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}")
+                narc_file = self.get_from_narc("a/0/0/3", i)
+                self.otpp_patch_array(narc_file, loaded_file)
+            for i in [2, 16, 40, 82, 130, 198, 218, 230, 244, 796, 814, 826, 850]:
+                loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
+                narc_file = self.get_from_narc("a/0/5/7", i)
+                self.otpp_patch_array(narc_file, loaded_file)
 
 
         # Bike Everywhere / Remove Surf & Bike Music
@@ -334,24 +346,16 @@ class Plugin(PluginProtocol):
             Line("command", ["FlagSet", 561]),
             Line("command", ["FlagSet", 563]),
             Line("command", ["WorkSetConst", 0x40E7, 1]),
-            Line("command", ["FlagSet", 136]),
-            Line("command", ["FlagSet", 137]),
-            Line("command", ["FlagSet", 138]),
-            Line("command", ["FlagSet", 139]),
-            Line("command", ["FlagSet", 140]),
-            Line("command", ["FlagSet", 141]),
-            Line("command", ["FlagSet", 142]),
-            Line("command", ["FlagSet", 143]),
         ]
         script_bytes_866[:] = assemble(script_file_866)
 
 
         if not any(p.name == "Pokemon BW Extra Logic Plugin" for p in self.all_plugins):
-            for i in [141, 388, 389, 390, 391, 392, 393, 394, 395]:
+            for i in [141, 151, 388, 389, 390, 391, 392, 393, 394, 395]:
                 loaded_file = pkgutil.get_data(__name__, f"files/a003/{i:03d}")
                 narc_file = self.get_from_narc("a/0/0/3", i)
                 self.otpp_patch_array(narc_file, loaded_file)
-            for i in [272, 292, 712, 714, 716, 718, 720, 722, 724, 726]:
+            for i in [272, 292, 712, 714, 716, 718, 720, 722, 724, 726, 875]:
                 loaded_file = pkgutil.get_data(__name__, f"files/a057/{i:03d}")
                 narc_file = self.get_from_narc("a/0/5/7", i)
                 self.otpp_patch_array(narc_file, loaded_file)

@@ -982,6 +982,7 @@ Pokemon Black and White:
       auto_run: false
       battle_scene: 'on'
       battle_style: switch
+      better_marts: false
       bike_everywhere: false
       blind_trainers: false
       fast_hatch: false
