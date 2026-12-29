@@ -954,12 +954,13 @@ Pokemon Black and White:
     ###################
     qol:
       # Sets some quality of life options. Most of these cannot be changed in game,
-      # but they can be changed later by adding them to the host.yaml file.
+      # but they can be activated later by adding them to the host.yaml file.
       # Requires the QoL plugin. The host does not need to install the QoL plugin.
       #
       # auto_run: false/true - Sets the default player movement. If enabled, holding B makes the player walk.
       # battle_scene: 'off'/'on' - Sets whether move animations are played in battle.
-      # battle_style: switch/set - Sets whether you are asked to switch between trainer Pokémon?
+      # battle_style: switch/set - Sets whether you are asked to switch between trainer Pokémon.
+      # better_marts: false/true - Sets whether the common shops offer more items. The Pokémon League Center always has the `better_marts` selection.
       # bike_everywhere: false/true - If enabled, the player can ride the Bicycle everywhere.
       # blind_trainers: false/true - Sets whether trainers will see you without talking to them directly.
       # fast_hatch: false/true - Sets whether eggs take a single cycle to hatch.
